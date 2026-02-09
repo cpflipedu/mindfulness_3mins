@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+   <title>3分鐘正念身體掃描</title>
+   <style>
+       :root {
+           --bg-gradient: radial-gradient(circle at center, #2b32b2 0%, #1488cc 100%);
+           --text-color: #ffffff;
+           --accent-color: #A9D6E5;
+           --highlight: #FFD166;
+           --card-bg: rgba(255, 255, 255, 0.1);
+       }
+
+
+       * {
+           box-sizing: border-box;
+           -webkit-tap-highlight-color: transparent;
+       }
+
+
+       body {
+           margin: 0;
+           padding: 0;
+           font-family: 'Noto Sans TC', sans-serif;
+           background: #0f2027; /* Fallback */
+           background: linear-gradient(to bottom, #203a43, #2c5364);
+           color: var(--text-color);
+           height: 100vh;
+           overflow: hidden; /* Prevent scrolling during meditation */
+           display: flex;
+           flex-direction: column;
+       }
+
+
+       /* Header */
+       header {
+           background: rgba(255,255,255,0.95);
+           padding: 10px 20px;
+           text-align: center;
+           box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+           position: relative;
+           z-index: 100;
+       }
+
+
+       .logo {
+           max-height: 36px;
+           width: auto;
+           display: block;
+           margin: 0 auto;
+       }
+
+
+       /* Main Stage */
+       .meditation-stage {
+           flex: 1;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           justify-content: center;
+           position: relative;
+           padding: 20px;
+       }
+
+
+       /* Breathing Circle Animation */
+       .breath-circle-container {
+           position: relative;
+           width: 260px;
+           height: 260px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           margin-bottom: 30px;
+       }
+
+
+       .breath-circle {
+           position: absolute;
+           width: 100%;
+           height: 100%;
+           border-radius: 50%;
+           background: rgba(255,255,255,0.1);
+           border: 2px solid rgba(255,255,255,0.3);
+           transform: scale(0.8);
+           transition: transform 4s ease-in-out, background-color 4s;
+           box-shadow: 0 0 30px rgba(169, 214, 229, 0.2);
+       }
+
+
+       .breath-circle.inhale {
+           transform: scale(1.1);
+           background: rgba(255,255,255,0.2);
+           box-shadow: 0 0 50px rgba(169, 214, 229, 0.6);
+           border-color: rgba(255,255,255,0.8);
+       }
+
+
+       /* Body Visual Elements (Abstract) */
+       .body-part-indicator {
+           position: absolute;
+           top: 50%;
+           left: 50%;
+           transform: translate(-50%, -50%);
+           font-size: 5rem;
+           opacity: 0.2;
+           transition: all 1s;
+       }
+      
+       .body-part-indicator.active {
+           opacity: 1;
+           text-shadow: 0 0 20px rgba(255,255,255,0.8);
+           transform: translate(-50%, -50%) scale(1.2);
+       }
+
+
+       /* Instruction Text */
+       .instruction-box {
+           text-align: center;
+           max-width: 500px;
+           z-index: 10;
+           min-height: 120px; /* Prevent layout jump */
+       }
+
+
+       .main-text {
+           font-size: 1.5rem;
+           font-weight: bold;
+           margin-bottom: 10px;
+           opacity: 0;
+           transform: translateY(10px);
+           transition: opacity 1s, transform 1s;
+       }
+
+
+       .main-text.show {
+           opacity: 1;
+           transform: translateY(0);
+       }
+
+
+       .sub-text {
+           font-size: 1rem;
+           color: rgba(255,255,255,0.8);
+           line-height: 1.6;
+       }
+
+
+       /* Timer */
+       .timer {
+           font-family: monospace;
+           font-size: 0.9rem;
+           color: rgba(255,255,255,0.5);
+           margin-top: 10px;
+       }
+
+
+       /* Controls */
+       .controls {
+           margin-top: 20px;
+           display: flex;
+           gap: 15px;
+           z-index: 20;
+       }
+
+
+       .btn {
+           background: rgba(255,255,255,0.9);
+           color: #2c5364;
+           border: none;
+           padding: 12px 32px;
+           border-radius: 50px;
+           font-size: 1.1rem;
+           font-weight: bold;
+           cursor: pointer;
+           box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+           transition: transform 0.2s, background 0.2s;
+           display: flex;
+           align-items: center;
+           gap: 8px;
+       }
+
+
+       .btn:active {
+           transform: scale(0.95);
+       }
+
+
+       .btn-secondary {
+           background: rgba(255,255,255,0.2);
+           color: white;
+           backdrop-filter: blur(5px);
+       }
+
+
+       /* Footer */
+       footer {
+           text-align: center;
+           padding: 15px;
+           font-size: 0.8rem;
+           color: rgba(255,255,255,0.6);
+           background: rgba(0,0,0,0.2);
+       }
+
+
+       footer a {
+           color: #A9D6E5;
+           text-decoration: none;
+       }
+
+
+       /* Particles */
+       #particles {
+           position: absolute;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           pointer-events: none;
+           z-index: 0;
+       }
+
+
+       /* Responsive */
+       @media (max-height: 600px) {
+           .breath-circle-container {
+               width: 180px;
+               height: 180px;
+               margin-bottom: 10px;
+           }
+           .main-text {
+               font-size: 1.2rem;
+           }
+       }
+   </style>
+</head>
+<body>
+
+
+<header>
+   <img src="https://download-cdn.parenting.com.tw/Download/audio/%E6%96%B0%EF%BC%BF%E7%BF%BB%E8%BD%89%E6%95%99%E8%82%B2LOGO%E6%87%89%E7%94%A83.png" alt="翻轉教育 Logo" class="logo">
+</header>
+
+
+<div class="meditation-stage">
+   <canvas id="particles"></canvas>
+
+
+   <!-- Visualizer -->
+   <div class="breath-circle-container">
+       <div class="breath-circle" id="breathCircle"></div>
+       <!-- Emoji Icons representing body parts -->
+       <div class="body-part-indicator" id="bodyIcon">🧘</div>
+   </div>
+
+
+   <!-- Text Guide -->
+   <div class="instruction-box">
+       <div class="main-text show" id="guideTitle">準備好放鬆了嗎？</div>
+       <div class="sub-text" id="guideSub">找一個舒適的姿勢坐下或躺下，點擊開始，給自己 3 分鐘的時間。</div>
+       <div class="timer" id="timerDisplay">03:00</div>
+   </div>
+
+
+   <!-- Controls -->
+   <div class="controls">
+       <button class="btn" id="startBtn" onclick="startMeditation()">▶ 開始練習</button>
+       <button class="btn btn-secondary" id="stopBtn" onclick="stopMeditation()" style="display:none;">⏹ 結束</button>
+   </div>
+</div>
+
+
+<footer>
+   此工具由翻轉教育開發｜<a href="https://flipedu.parenting.com.tw/" target="_blank">前往 翻轉教育 官網</a>
+</footer>
+
+
+<script>
+   // Configuration
+   const steps = [
+       { duration: 10, title: "調整呼吸", sub: "閉上眼睛，深呼吸... 吸氣... 吐氣... 讓心靜下來。", icon: "🌬️" },
+       { duration: 20, title: "頭部與臉部", sub: "將注意力帶到頭頂。放鬆眉頭，放鬆下巴，讓臉部肌肉完全鬆開。", icon: "💆" },
+       { duration: 20, title: "頸部與肩膀", sub: "感覺肩膀自然下沉，釋放所有累積的重擔與壓力。", icon: "🧣" },
+       { duration: 20, title: "手臂與手掌", sub: "感受溫暖從肩膀流向手臂，直到指尖。手掌輕輕放鬆。", icon: "🤲" },
+       { duration: 20, title: "胸口與背部", sub: "感受呼吸時胸口的起伏。同時，感覺背部緊貼椅背或床面，完全被支撐著。", icon: "🫁" },
+       { duration: 20, title: "腹部", sub: "覺察腹部隨著呼吸微微隆起與落下，這裡是最柔軟的地方。", icon: "🧘" },
+       { duration: 30, title: "腿部與腳掌", sub: "放鬆大腿、小腿，直到腳趾。感覺雙腳穩穩地踩在地上，或完全放鬆。", icon: "🦶" },
+       { duration: 30, title: "全身掃描", sub: "想像一道溫暖的光，從頭到腳包圍著你。你是安全的，你是平靜的。", icon: "✨" },
+       { duration: 10, title: "慢慢喚醒", sub: "動動手指與腳趾，深呼吸，準備帶著這份平靜回到當下。", icon: "☀️" }
+   ];
+
+
+   let currentStep = 0;
+   let timeLeft = 0;
+   let totalTime = 180;
+   let interval;
+   let breathInterval;
+   let isRunning = false;
+
+
+   const els = {
+       title: document.getElementById('guideTitle'),
+       sub: document.getElementById('guideSub'),
+       icon: document.getElementById('bodyIcon'),
+       timer: document.getElementById('timerDisplay'),
+       circle: document.getElementById('breathCircle'),
+       startBtn: document.getElementById('startBtn'),
+       stopBtn: document.getElementById('stopBtn')
+   };
+
+
+   function startMeditation() {
+       if (isRunning) return;
+       isRunning = true;
+      
+       // UI Reset
+       els.startBtn.style.display = 'none';
+       els.stopBtn.style.display = 'flex';
+       totalTime = 180;
+       currentStep = 0;
+      
+       // Start Loops
+       startBreathAnimation();
+       runStep();
+      
+       // Global Timer
+       interval = setInterval(() => {
+           totalTime--;
+           updateTimerDisplay(totalTime);
+           if (totalTime <= 0) {
+               endMeditation();
+           }
+       }, 1000);
+   }
+
+
+   function runStep() {
+       if (currentStep >= steps.length) return;
+      
+       const step = steps[currentStep];
+       timeLeft = step.duration;
+      
+       // Update Content with Fade Effect
+       els.title.classList.remove('show');
+       els.icon.classList.remove('active');
+      
+       setTimeout(() => {
+           els.title.innerText = step.title;
+           els.sub.innerText = step.sub;
+           els.icon.innerText = step.icon;
+          
+           els.title.classList.add('show');
+           els.icon.classList.add('active');
+       }, 500);
+
+
+       // Schedule Next Step
+       if (currentStep < steps.length - 1) {
+           setTimeout(() => {
+               if(isRunning) {
+                   currentStep++;
+                   runStep();
+               }
+           }, step.duration * 1000);
+       }
+   }
+
+
+   function startBreathAnimation() {
+       // Simple 4-4 breathing rhythm visualizer (4s inhale, 4s exhale)
+       els.circle.className = 'breath-circle inhale';
+      
+       breathInterval = setInterval(() => {
+           if (!isRunning) return;
+           const isExpanding = els.circle.classList.contains('inhale');
+           if (isExpanding) {
+               els.circle.className = 'breath-circle'; // exhale
+           } else {
+               els.circle.className = 'breath-circle inhale'; // inhale
+           }
+       }, 4000);
+   }
+
+
+   function stopMeditation() {
+       isRunning = false;
+       clearInterval(interval);
+       clearInterval(breathInterval);
+      
+       els.title.innerText = "練習結束";
+       els.sub.innerText = "謝謝你給自己這段時間。";
+       els.startBtn.style.display = 'flex';
+       els.startBtn.innerText = "↺ 再次練習";
+       els.stopBtn.style.display = 'none';
+       els.circle.className = 'breath-circle';
+       els.icon.classList.remove('active');
+   }
+
+
+   function endMeditation() {
+       stopMeditation();
+       els.title.innerText = "完成練習";
+       els.sub.innerText = "願你帶著這份覺察，度過美好的一天。";
+   }
+
+
+   function updateTimerDisplay(seconds) {
+       const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+       const s = (seconds % 60).toString().padStart(2, '0');
+       els.timer.innerText = `${m}:${s}`;
+   }
+
+
+   // --- Background Particle Effect ---
+   const canvas = document.getElementById('particles');
+   const ctx = canvas.getContext('2d');
+   let particles = [];
+
+
+   function resize() {
+       canvas.width = window.innerWidth;
+       canvas.height = window.innerHeight;
+   }
+   window.addEventListener('resize', resize);
+   resize();
+
+
+   class Particle {
+       constructor() {
+           this.reset();
+       }
+       reset() {
+           this.x = Math.random() * canvas.width;
+           this.y = Math.random() * canvas.height;
+           this.size = Math.random() * 2;
+           this.speedX = Math.random() * 0.5 - 0.25;
+           this.speedY = Math.random() * 0.5 - 0.25;
+           this.opacity = Math.random() * 0.5;
+       }
+       update() {
+           this.x += this.speedX;
+           this.y += this.speedY;
+           if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+               this.reset();
+           }
+       }
+       draw() {
+           ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+           ctx.beginPath();
+           ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+           ctx.fill();
+       }
+   }
+
+
+   function initParticles() {
+       for (let i = 0; i < 50; i++) {
+           particles.push(new Particle());
+       }
+       animateParticles();
+   }
+
+
+   function animateParticles() {
+       ctx.clearRect(0, 0, canvas.width, canvas.height);
+       particles.forEach(p => {
+           p.update();
+           p.draw();
+       });
+       requestAnimationFrame(animateParticles);
+   }
+
+
+   initParticles();
+
+
+</script>
+
+
+</body>
+</html>
+
